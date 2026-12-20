@@ -9,6 +9,57 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap"
         rel="stylesheet">
+
+
+    <!-- SEO & Author -->
+    <meta name="description"
+        content="জগন্নাথ সোনাপুর যুব সমাজের উদ্যোগে ৬ষ্ঠ তম তাফসীরুল কুরআন মাহফিল ২০২৭-এর জন্য বিনামূল্যে Facebook Profile Frame তৈরি ও ডাউনলোড করুন।">
+    <meta name="keywords"
+        content="জগন্নাথ সোনাপুর, তাফসীরুল কুরআন মাহফিল ২০২৭, Profile Frame Maker, Facebook Frame, ফেনি">
+    <meta name="author" content="Muhammad Ibrahim Bin Karim">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://ibrahim-frame-sonapur.netlify.app/">
+    <link rel="author" href="https://web.facebook.com/MuhammadIbrahimBinKarim/">
+
+    <!-- Open Graph (Facebook, Messenger, WhatsApp) -->
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="bn_BD">
+    <meta property="og:site_name" content="জগন্নাথ সোনাপুর Profile Frame Maker">
+    <meta property="og:title" content="৬ষ্ঠ তম তাফসীরুল কুরআন মাহফিল ২০২৭ | Profile Frame Maker">
+    <meta property="og:description"
+        content="নিজের ছবি দিয়ে সহজেই ফ্রেম তৈরি করুন। তৈরি করেছেন Muhammad Ibrahim Bin Karim।">
+    <meta property="og:url" content="https://ibrahim-frame-sonapur.netlify.app/">
+    <meta property="og:image" content="https://ibrahim-frame-sonapur.netlify.app/og-banner.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="৬ষ্ঠ তম তাফসীরুল কুরআন মাহফিল ২০২৭ | Profile Frame Maker">
+    <meta name="twitter:description" content="নিজের ছবি দিয়ে সহজেই ফ্রেম তৈরি করুন।">
+    <meta name="twitter:image" content="https://ibrahim-frame-sonapur.netlify.app/og-banner.png">
+
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebApplication",
+      "name": "জগন্নাথ সোনাপুর Profile Frame Maker",
+      "url": "https://ibrahim-frame-sonapur.netlify.app/",
+      "applicationCategory": "DesignApplication",
+      "operatingSystem": "Any",
+      "inLanguage": "bn",
+      "author": {
+        "@type": "Person",
+        "name": "Muhammad Ibrahim Bin Karim",
+        "url": "https://web.facebook.com/MuhammadIbrahimBinKarim/",
+        "sameAs": [
+          "https://web.facebook.com/MuhammadIbrahimBinKarim/",
+          "https://www.linkedin.com/in/ijibrahim/",
+          "https://www.instagram.com/ij_ibrahim/"
+        ]
+      }
+    }
+    </script>
     <style>
         :root {
             --green: #0b563d;
@@ -552,6 +603,11 @@
                         target="_blank" rel="noopener">Direct Message</a>
                     <button class="btn btn-primary btn-sm" style="grid-column:1/-1" id="facebookShareBtn">f Facebook
                         Share (Image + Maker Info)</button>
+
+                    <a class="btn btn-sm" style="background:#0a66c2;color:#fff"
+                        href="https://www.linkedin.com/in/ijibrahim/" target="_blank" rel="noopener">LinkedIn</a>
+                    <a class="btn btn-sm" style="background:#e1306c;color:#fff"
+                        href="https://www.instagram.com/ij_ibrahim/" target="_blank" rel="noopener">Instagram</a>
                 </div>
                 <div class="status-msg" id="statusMsg"></div>
             </div>
@@ -577,11 +633,11 @@
             const statusMsg = document.getElementById('statusMsg');
 
             const islamicDesigns = [
-                { id: 'minar-dome', name: 'মিনার ও গম্বুজ', shape: 'dome', p: '#0b563d', a: '#d9ad45', dark: '#073b2b' },
-                { id: 'mihrab-arch', name: 'মেহরাব খিলান', shape: 'mihrab', p: '#0f4c3a', a: '#e5c158', dark: '#06291f' },
-                { id: 'twin-minar', name: 'যুগল মিনার', shape: 'circle', p: '#114232', a: '#d4af37', dark: '#08241b' },
-                { id: 'mimbar-steps', name: 'মিম্বর ধাপ', shape: 'round', p: '#1b4332', a: '#e9c46a', dark: '#0d241b' },
-                { id: 'star-minar', name: 'তারকা মিনার', shape: 'circle', p: '#0b3b2e', a: '#f0c969', dark: '#052119' }
+                {id: 'minar-dome', name: 'মিনার ও গম্বুজ', shape: 'dome', p: '#0b563d', a: '#d9ad45', dark: '#073b2b'},
+                {id: 'mihrab-arch', name: 'মেহরাব খিলান', shape: 'mihrab', p: '#0f4c3a', a: '#e5c158', dark: '#06291f'},
+                {id: 'twin-minar', name: 'যুগল মিনার', shape: 'circle', p: '#114232', a: '#d4af37', dark: '#08241b'},
+                {id: 'mimbar-steps', name: 'মিম্বর ধাপ', shape: 'round', p: '#1b4332', a: '#e9c46a', dark: '#0d241b'},
+                {id: 'star-minar', name: 'তারকা মিনার', shape: 'circle', p: '#0b3b2e', a: '#f0c969', dark: '#052119'}
             ];
 
             let selected = 0, img = null, imgX = 540, imgY = 515, scale = 1, baseScale = 1, drag = false, lastX = 0, lastY = 0;
@@ -593,7 +649,7 @@
 
             function current() {
                 const base = islamicDesigns[selected] || islamicDesigns[0];
-                return { ...base, p: primary.value, a: accent.value };
+                return {...base, p: primary.value, a: accent.value};
             }
 
             function drawMinaret(x, baseY, height, width, color, accentColor) {
@@ -814,7 +870,7 @@
                 const reader = new FileReader();
                 reader.onload = e => {
                     const im = new Image();
-                    im.onload = () => { img = im; fitImage(); };
+                    im.onload = () => {img = im; fitImage();};
                     im.src = e.target.result;
                 };
                 reader.readAsDataURL(file);
@@ -873,7 +929,7 @@
             });
 
             [primary, accent].forEach(el => el.addEventListener('input', draw));
-            document.getElementById('centerBtn').addEventListener('click', () => { imgX = 540; imgY = 515; draw(); });
+            document.getElementById('centerBtn').addEventListener('click', () => {imgX = 540; imgY = 515; draw();});
             document.getElementById('fitBtn').addEventListener('click', fitImage);
 
             function save(name) {
@@ -914,11 +970,11 @@
                 const caption = buildShareCaption();
                 canvas.toBlob(async blob => {
                     if (!blob) return;
-                    const file = new File([blob], 'jagannath-sonapur-profile-frame.png', { type: 'image/png' });
+                    const file = new File([blob], 'jagannath-sonapur-profile-frame.png', {type: 'image/png'});
 
-                    if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+                    if (navigator.canShare && navigator.canShare({files: [file]}) && navigator.share) {
                         try {
-                            await navigator.share({ files: [file], text: caption });
+                            await navigator.share({files: [file], text: caption});
                             setStatus('ছবি ও Maker Info শেয়ার মেনুতে পাঠানো হয়েছে।');
                             return;
                         } catch (e) {
@@ -933,7 +989,7 @@
                     setTimeout(() => URL.revokeObjectURL(a.href), 1500);
 
                     if (navigator.clipboard && navigator.clipboard.writeText) {
-                        try { await navigator.clipboard.writeText(caption); } catch (_) { }
+                        try {await navigator.clipboard.writeText(caption);} catch (_) { }
                     }
 
                     const shareUrl = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(MAKER_INFO.websiteUrl);
