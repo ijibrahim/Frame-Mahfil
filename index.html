@@ -1,0 +1,954 @@
+<!DOCTYPE html>
+<html lang="bn">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>জগন্নাথ সোনাপুর যুব সমাজের উদ্যোগে | Profile Frame Maker</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --green: #0b563d;
+            --green-dark: #073b2b;
+            --gold: #d9ad45;
+            --ink: #18251f;
+            --muted: #66736d;
+            --card: #ffffff;
+            --border: #e2eae5;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            margin: 0;
+            padding: 0;
+            background: #f1f5f2;
+            color: var(--ink);
+            font-family: 'Hind Siliguri', sans-serif;
+        }
+
+        @media (min-width: 901px) {
+
+            html,
+            body {
+                height: 100vh;
+                overflow: hidden;
+            }
+
+            body {
+                display: flex;
+                flex-direction: column;
+            }
+
+            main {
+                flex: 1;
+                min-height: 0;
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) 390px;
+                gap: 16px;
+                padding: 12px 18px;
+                max-width: 1320px;
+                width: 100%;
+                margin: 0 auto;
+                overflow: hidden;
+            }
+
+            .preview-panel {
+                display: flex;
+                flex-direction: column;
+                min-height: 0;
+                height: 100%;
+            }
+
+            .stage-wrap {
+                flex: 1;
+                min-height: 0;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .stage {
+                height: 100%;
+                max-height: 100%;
+                aspect-ratio: 1 / 1;
+                width: auto;
+                max-width: 100%;
+            }
+
+            .controls {
+                height: 100%;
+                display: flex;
+                flex-direction: column;
+                justify-content: space-between;
+                gap: 8px;
+                overflow: hidden;
+            }
+        }
+
+        header {
+            background: linear-gradient(120deg, #073b2b, #116849);
+            color: #fff;
+            text-align: center;
+            padding: 10px 14px;
+            flex-shrink: 0;
+        }
+
+        header h1 {
+            font-size: clamp(18px, 2.2vw, 24px);
+            margin: 0;
+            line-height: 1.2;
+        }
+
+        header p {
+            margin: 2px 0 0;
+            color: #d9eee4;
+            font-size: 13px;
+        }
+
+        .panel {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 12px 14px;
+            box-shadow: 0 6px 20px #173b2810;
+        }
+
+        .preview-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            flex-shrink: 0;
+        }
+
+        h2 {
+            font-size: 16px;
+            margin: 0;
+        }
+
+        .hint {
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .stage {
+            background: #e8efeb;
+            border-radius: 12px;
+            overflow: hidden;
+            touch-action: none;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            touch-action: none;
+            cursor: grab;
+        }
+
+        canvas:active {
+            cursor: grabbing;
+        }
+
+        .section-title {
+            font-size: 13px;
+            font-weight: 700;
+            margin-bottom: 4px;
+            color: var(--green-dark);
+        }
+
+        .frames {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+        }
+
+        .frame-choice {
+            border: 2px solid #e1e8e3;
+            background: #f8faf8;
+            border-radius: 8px;
+            padding: 4px 2px;
+            cursor: pointer;
+            color: #26352d;
+            font: inherit;
+            font-size: 11px;
+            min-width: 0;
+            transition: .15s;
+        }
+
+        .frame-choice.active {
+            border-color: var(--green);
+            background: #e9f5ef;
+            box-shadow: 0 0 0 2px #0b563d16;
+        }
+
+        .thumb {
+            height: 30px;
+            width: 30px;
+            margin: 0 auto 2px;
+            border: 4px solid var(--c);
+            background: linear-gradient(135deg, #fff, #e7eee9);
+        }
+
+        .thumb.dome {
+            border-radius: 50% 50% 6px 6px;
+        }
+
+        .thumb.mihrab {
+            border-radius: 60% 60% 4px 4px;
+        }
+
+        .thumb.circle {
+            border-radius: 50%;
+        }
+
+        .thumb.round {
+            border-radius: 10px;
+        }
+
+        .thumb.star {
+            border-radius: 50%;
+            border-style: dashed;
+        }
+
+        .upload {
+            display: block;
+            text-align: center;
+            border: 1.5px dashed #8eaa9a;
+            background: #f5faf7;
+            border-radius: 8px;
+            padding: 7px 10px;
+            cursor: pointer;
+            color: #14563c;
+            font-weight: 600;
+            font-size: 13px;
+        }
+
+        input[type=file] {
+            display: none;
+        }
+
+        .two-col {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        input[type=range] {
+            width: 100%;
+            accent-color: #0b563d;
+            margin: 2px 0;
+        }
+
+        .range-value {
+            font-size: 11px;
+            color: #66736d;
+            min-width: 32px;
+            text-align: right;
+        }
+
+        input[type=text] {
+            width: 100%;
+            border: 1px solid #d7e2da;
+            border-radius: 7px;
+            padding: 5px 8px;
+            font: 13px 'Hind Siliguri', sans-serif;
+        }
+
+        .color-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        input[type=color] {
+            width: 32px;
+            height: 28px;
+            border: 0;
+            background: none;
+            padding: 0;
+            cursor: pointer;
+        }
+
+        .btn {
+            border: 0;
+            border-radius: 8px;
+            padding: 7px 10px;
+            font: 600 13px 'Hind Siliguri', sans-serif;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+
+        .btn-sm {
+            padding: 5px 8px;
+            font-size: 12px;
+        }
+
+        .btn-primary {
+            background: #0b563d;
+            color: white;
+        }
+
+        .btn-gold {
+            background: #e7bd58;
+            color: #2d2615;
+        }
+
+        .btn-light {
+            background: #edf3ef;
+            color: #234334;
+        }
+
+        .btn-fb {
+            background: #1877f2;
+            color: #fff;
+        }
+
+        .btn-msg {
+            background: #16865a;
+            color: #fff;
+        }
+
+        .actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+
+        .actions .full {
+            grid-column: 1 / -1;
+        }
+
+        .marketing-card {
+            border: 1px solid #dce8df;
+            background: linear-gradient(145deg, #f7fbf8, #edf6f0);
+            border-radius: 10px;
+            padding: 9px 10px;
+            display: grid;
+            gap: 7px;
+        }
+
+        .marketing-head {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .marketing-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: var(--green);
+            color: #fff;
+            display: grid;
+            place-items: center;
+            font-size: 14px;
+            font-weight: 700;
+            flex: none;
+            border: 2px solid #fff;
+            box-shadow: 0 2px 6px #1233;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .marketing-avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: center top;
+            display: block;
+        }
+
+        .marketing-name {
+            font-size: 14px;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .marketing-sub {
+            font-size: 11px;
+            color: #64746a;
+        }
+
+        .marketing-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 6px;
+        }
+
+        .status-msg {
+            font-size: 11px;
+            color: #0b563d;
+            min-height: 15px;
+            text-align: center;
+        }
+
+        footer {
+            text-align: center;
+            color: #718078;
+            font-size: 11px;
+            padding: 4px 12px 6px;
+            flex-shrink: 0;
+        }
+
+        @media (max-width: 900px) {
+            main {
+                max-width: 600px;
+                margin: 12px auto;
+                padding: 0 10px;
+                display: grid;
+                grid-template-columns: 1fr;
+                gap: 12px;
+            }
+
+            .stage {
+                width: 100%;
+                aspect-ratio: 1 / 1;
+            }
+
+            .controls {
+                display: grid;
+                gap: 12px;
+            }
+
+            .thumb {
+                height: 36px;
+                width: 36px;
+            }
+
+            .btn {
+                padding: 9px 10px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <h1>জগন্নাথ সোনাপুর যুব সমাজের উদ্যোগে</h1>
+        <p>৬ষ্ঠ তম তাফসীরুল কুরআন মাহফিল ২০২৭ · Facebook Profile Frame Maker</p>
+    </header>
+
+    <main>
+        <section class="panel preview-panel">
+            <div class="preview-top">
+                <h2>আপনার প্রোফাইল ফ্রেম</h2>
+                <span class="hint">ছবি টেনে পজিশন ঠিক করুন · 1080×1080 px</span>
+            </div>
+            <div class="stage-wrap">
+                <div class="stage" id="stage">
+                    <canvas id="canvas" width="1080" height="1080"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <aside class="panel controls">
+            <div>
+                <div class="section-title">১. পছন্দের ডিজাইন বেছে নিন</div>
+                <div class="frames" id="frames">
+                    <button class="frame-choice active" data-frame="0">
+                        <div class="thumb dome" style="--c:#d9ad45"></div>মিনার
+                    </button>
+                    <button class="frame-choice" data-frame="1">
+                        <div class="thumb mihrab" style="--c:#e5c158"></div>মেহরাব
+                    </button>
+                    <button class="frame-choice" data-frame="2">
+                        <div class="thumb circle" style="--c:#d4af37"></div>যুগল
+                    </button>
+                    <button class="frame-choice" data-frame="3">
+                        <div class="thumb round" style="--c:#e9c46a"></div>মিম্বর
+                    </button>
+                    <button class="frame-choice" data-frame="4">
+                        <div class="thumb star" style="--c:#f0c969"></div>তারকা
+                    </button>
+                </div>
+            </div>
+
+            <div>
+                <div class="section-title">২. আপনার ছবি যোগ করুন</div>
+                <label class="upload" for="photo">📷 ছবি নির্বাচন করুন বা এখানে Drag & Drop করুন</label>
+                <input id="photo" type="file" accept="image/*">
+            </div>
+
+            <div class="two-col">
+                <div>
+                    <div class="section-title">৩. জুম / পজিশন</div>
+                    <div class="row">
+                        <input id="zoom" type="range" min="0.5" max="3" step="0.01" value="1">
+                        <span id="zoomVal" class="range-value">1.00×</span>
+                    </div>
+                    <div class="row" style="margin-top:4px">
+                        <button class="btn btn-light btn-sm" id="centerBtn" style="flex:1">মাঝখানে</button>
+                        <button class="btn btn-light btn-sm" id="fitBtn" style="flex:1">Fit</button>
+                    </div>
+                </div>
+                <div>
+                    <div class="section-title">৪. ফ্রেমের রং</div>
+                    <div class="color-row" style="margin-top:4px">
+                        <input type="color" id="primary" value="#0b563d" aria-label="প্রধান রং">
+                        <span class="hint">মূল</span>
+                        <input type="color" id="accent" value="#d9ad45" aria-label="অ্যাকসেন্ট রং">
+                        <span class="hint">বর্ডার</span>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <div class="section-title">৫. ফ্রেমের লেখা</div>
+                <div class="two-col">
+                    <input id="titleText" type="text" value="জগন্নাথ সোনাপুর যুব সমাজের উদ্যোগে"
+                        placeholder="প্রতিষ্ঠানের নাম" readonly>
+                    <input id="eventText" type="text" value="৬ষ্ঠ তম তাফসীরুল কুরআন মাহফিল ২০২৭"
+                        placeholder="অনুষ্ঠানের নাম" readonly>
+                </div>
+            </div>
+
+            <div class="actions">
+                <button class="btn btn-primary full" id="downloadFinal">⬇ ফ্রেমসহ ছবি ডাউনলোড (PNG)</button>
+                <button class="btn btn-gold" id="downloadFrame">⬇ Transparent Frame</button>
+                <button class="btn btn-light" id="resetBtn">↺ রিসেট করুন</button>
+            </div>
+
+            <div class="marketing-card">
+                <div class="marketing-head">
+                    <div class="marketing-avatar">
+                        <img src="ibrahim.jpg" alt="Muhammad Ibrahim Bin Karim"
+                            onerror="this.remove(); this.parentElement.textContent='MI';">
+                    </div>
+                    <div style="min-width:0;flex:1">
+                        <div class="marketing-name">Md Ibrahim</div>
+                        <div class="marketing-sub">Frame Maker · অপরিবর্তনীয় পরিচিতি</div>
+                    </div>
+                </div>
+                <div class="marketing-grid">
+                    <a class="btn btn-fb btn-sm" id="followLink"
+                        href="https://web.facebook.com/MuhammadIbrahimBinKarim/" target="_blank" rel="noopener">Facebook
+                        Follow</a>
+                    <a class="btn btn-msg btn-sm" id="messageLink" href="https://m.me/MuhammadIbrahimBinKarim/"
+                        target="_blank" rel="noopener">Direct Message</a>
+                    <button class="btn btn-primary btn-sm" style="grid-column:1/-1" id="facebookShareBtn">f Facebook
+                        Share (Image + Maker Info)</button>
+                </div>
+                <div class="status-msg" id="statusMsg"></div>
+            </div>
+        </aside>
+    </main>
+
+    <footer>জগন্নাথ সোনাপুর যুব সমাজের উদ্যোগে · ৬ষ্ঠ তম তাফসীরুল কুরআন মাহফিল ২০২৭</footer>
+
+    <script>
+        (() => {
+            const MAKER_INFO = Object.freeze({
+                name: 'Muhammad Ibrahim Bin Karim',
+                profileUrl: 'https://web.facebook.com/MuhammadIbrahimBinKarim/',
+                messageUrl: 'https://m.me/MuhammadIbrahimBinKarim/',
+                fallbackMessageUrl: 'https://www.facebook.com/messages/t/MuhammadIbrahimBinKarim/',
+                websiteUrl: 'https://ibrahim-frame-sonapur.netlify.app'
+            });
+
+            const canvas = document.getElementById('canvas'), ctx = canvas.getContext('2d');
+            const photoInput = document.getElementById('photo'), zoom = document.getElementById('zoom');
+            const primary = document.getElementById('primary'), accent = document.getElementById('accent');
+            const titleInput = document.getElementById('titleText'), eventInput = document.getElementById('eventText');
+            const statusMsg = document.getElementById('statusMsg');
+
+            const islamicDesigns = [
+                { id: 'minar-dome', name: 'মিনার ও গম্বুজ', shape: 'dome', p: '#0b563d', a: '#d9ad45', dark: '#073b2b' },
+                { id: 'mihrab-arch', name: 'মেহরাব খিলান', shape: 'mihrab', p: '#0f4c3a', a: '#e5c158', dark: '#06291f' },
+                { id: 'twin-minar', name: 'যুগল মিনার', shape: 'circle', p: '#114232', a: '#d4af37', dark: '#08241b' },
+                { id: 'mimbar-steps', name: 'মিম্বর ধাপ', shape: 'round', p: '#1b4332', a: '#e9c46a', dark: '#0d241b' },
+                { id: 'star-minar', name: 'তারকা মিনার', shape: 'circle', p: '#0b3b2e', a: '#f0c969', dark: '#052119' }
+            ];
+
+            let selected = 0, img = null, imgX = 540, imgY = 515, scale = 1, baseScale = 1, drag = false, lastX = 0, lastY = 0;
+            const W = 1080, H = 1080;
+
+            function setStatus(text) {
+                statusMsg.textContent = text;
+            }
+
+            function current() {
+                const base = islamicDesigns[selected] || islamicDesigns[0];
+                return { ...base, p: primary.value, a: accent.value };
+            }
+
+            function drawMinaret(x, baseY, height, width, color, accentColor) {
+                ctx.save();
+                ctx.fillStyle = color;
+                ctx.strokeStyle = accentColor;
+                ctx.lineWidth = 4;
+
+                ctx.beginPath();
+                ctx.rect(x - width / 2, baseY - height, width, height);
+                ctx.fill();
+                ctx.stroke();
+
+                const balY = baseY - height * 0.72;
+                ctx.beginPath();
+                ctx.roundRect(x - width * 0.85, balY - 10, width * 1.7, 18, 6);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.arc(x, baseY - height - 10, width * 0.65, Math.PI, 0);
+                ctx.lineTo(x + width * 0.65, baseY - height);
+                ctx.lineTo(x - width * 0.65, baseY - height);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.moveTo(x, baseY - height - width * 0.65 - 10);
+                ctx.lineTo(x, baseY - height - width * 0.65 - 34);
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            function drawMimbarMotif(centerX, bottomY, color, accentColor) {
+                ctx.save();
+                ctx.strokeStyle = accentColor;
+                ctx.fillStyle = color;
+                ctx.lineWidth = 4;
+
+                const steps = 4;
+                const stepW = 28;
+                const stepH = 16;
+                ctx.beginPath();
+                ctx.moveTo(centerX - 75, bottomY);
+                for (let i = 0; i < steps; i++) {
+                    const sx = centerX - 75 + i * stepW;
+                    const sy = bottomY - i * stepH;
+                    ctx.lineTo(sx, sy - stepH);
+                    ctx.lineTo(sx + stepW, sy - stepH);
+                }
+                ctx.lineTo(centerX + 75, bottomY);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+                ctx.restore();
+            }
+
+            function pathIslamicShape(shape, inset = 0) {
+                ctx.beginPath();
+                if (shape === 'dome') {
+                    ctx.moveTo(175 + inset, 845 - inset);
+                    ctx.lineTo(175 + inset, 510);
+                    ctx.quadraticCurveTo(175 + inset, 260 + inset, 540, 195 + inset);
+                    ctx.quadraticCurveTo(905 - inset, 260 + inset, 905 - inset, 510);
+                    ctx.lineTo(905 - inset, 845 - inset);
+                    ctx.closePath();
+                } else if (shape === 'mihrab') {
+                    ctx.moveTo(185 + inset, 845 - inset);
+                    ctx.lineTo(185 + inset, 495);
+                    ctx.bezierCurveTo(185 + inset, 310 + inset, 435, 250 + inset, 540, 180 + inset);
+                    ctx.bezierCurveTo(645, 250 + inset, 895 - inset, 310 + inset, 895 - inset, 495);
+                    ctx.lineTo(895 - inset, 845 - inset);
+                    ctx.closePath();
+                } else if (shape === 'round') {
+                    ctx.roundRect(150 + inset, 190 + inset, 780 - 2 * inset, 655 - 2 * inset, 70);
+                } else {
+                    ctx.arc(540, 515, 345 - inset, 0, Math.PI * 2);
+                }
+            }
+
+            function drawImageArea() {
+                if (!img) return;
+                const d = current();
+                ctx.save();
+                pathIslamicShape(d.shape, 0);
+                ctx.clip();
+                ctx.translate(imgX, imgY);
+                ctx.scale(scale, scale);
+                ctx.drawImage(img, -img.width / 2, -img.height / 2);
+                ctx.restore();
+            }
+
+            function fitImage() {
+                if (!img) return;
+                const d = current();
+                const boxW = d.shape === 'circle' ? 690 : 730;
+                const boxH = d.shape === 'circle' ? 690 : 655;
+                baseScale = Math.max(boxW / img.width, boxH / img.height);
+                scale = baseScale;
+                zoom.value = 1;
+                imgX = 540;
+                imgY = 515;
+                updateZoomLabel();
+                draw();
+            }
+
+            function textFit(text, maxWidth, startSize, weight) {
+                let size = startSize;
+                do {
+                    ctx.font = `${weight} ${size}px "Hind Siliguri", sans-serif`;
+                    if (ctx.measureText(text).width <= maxWidth) break;
+                    size -= 2;
+                } while (size > 22);
+                return size;
+            }
+
+            function drawIslamicFrame() {
+                const d = current();
+                const titleText = titleInput.value.trim() || 'জগন্নাথ সোনাপুর যুব সমাজের উদ্যোগে';
+                const eventText = eventInput.value.trim() || '৬ষ্ঠ তম তাফসীরুল কুরআন মাহফিল ২০২৭';
+
+                ctx.save();
+
+                ctx.lineWidth = 18;
+                ctx.strokeStyle = d.a;
+                ctx.strokeRect(24, 24, 1032, 1032);
+                ctx.lineWidth = 4;
+                ctx.strokeStyle = d.p;
+                ctx.strokeRect(40, 40, 1000, 1000);
+
+                pathIslamicShape(d.shape, 0);
+                ctx.lineWidth = 12;
+                ctx.strokeStyle = d.p;
+                ctx.stroke();
+
+                if (d.id === 'minar-dome') {
+                    drawMinaret(125, 855, 430, 34, d.dark, d.a);
+                    drawMinaret(955, 855, 430, 34, d.dark, d.a);
+                } else if (d.id === 'mihrab-arch') {
+                    pathIslamicShape('mihrab', -14);
+                    ctx.lineWidth = 14;
+                    ctx.strokeStyle = d.a;
+                    ctx.stroke();
+                } else if (d.id === 'twin-minar') {
+                    drawMinaret(145, 855, 310, 26, d.p, d.a);
+                    drawMinaret(935, 855, 310, 26, d.p, d.a);
+                    pathIslamicShape('circle', -12);
+                    ctx.lineWidth = 12;
+                    ctx.strokeStyle = d.a;
+                    ctx.stroke();
+                } else if (d.id === 'mimbar-steps') {
+                    pathIslamicShape('round', -10);
+                    ctx.lineWidth = 10;
+                    ctx.strokeStyle = d.a;
+                    ctx.stroke();
+                    drawMimbarMotif(540, 855, d.dark, d.a);
+                } else if (d.id === 'star-minar') {
+                    for (let i = 0; i < 16; i++) {
+                        const ang = (i * Math.PI) / 8;
+                        const r = i % 2 === 0 ? 382 : 356;
+                        const x = 540 + Math.cos(ang) * r;
+                        const y = 515 + Math.sin(ang) * r;
+                        ctx.beginPath();
+                        ctx.arc(x, y, i % 2 === 0 ? 7 : 4, 0, Math.PI * 2);
+                        ctx.fillStyle = d.a;
+                        ctx.fill();
+                    }
+                    drawMinaret(110, 855, 240, 22, d.dark, d.a);
+                    drawMinaret(970, 855, 240, 22, d.dark, d.a);
+                }
+
+                ctx.fillStyle = d.dark;
+                ctx.strokeStyle = d.a;
+                ctx.lineWidth = 6;
+                ctx.beginPath();
+                ctx.roundRect(120, 56, 840, 96, 24);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = '#fff';
+                ctx.font = `600 ${textFit(titleText, 790, 40, 600)}px "Hind Siliguri", sans-serif`;
+                ctx.fillText(titleText, 540, 104, 790);
+
+                ctx.fillStyle = d.dark;
+                ctx.strokeStyle = d.a;
+                ctx.lineWidth = 7;
+                ctx.beginPath();
+                ctx.roundRect(80, 855, 920, 156, 30);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = d.a;
+                ctx.font = `600 ${textFit('ইসলামী দ্বীনি মাহফিল', 820, 28, 600)}px "Hind Siliguri", sans-serif`;
+                ctx.fillText('ইসলামী দ্বীনি মাহফিল', 540, 896, 820);
+
+                ctx.fillStyle = '#fff';
+                ctx.font = `700 ${textFit(eventText, 860, 52, 700)}px "Hind Siliguri", sans-serif`;
+                ctx.fillText(eventText, 540, 962, 860);
+
+                ctx.restore();
+            }
+
+            function draw() {
+                ctx.clearRect(0, 0, W, H);
+                drawImageArea();
+                drawIslamicFrame();
+            }
+
+            function updateZoomLabel() {
+                document.getElementById('zoomVal').textContent = Number(zoom.value).toFixed(2) + '×';
+            }
+
+            function loadFile(file) {
+                if (!file || !file.type.startsWith('image/')) return;
+                const reader = new FileReader();
+                reader.onload = e => {
+                    const im = new Image();
+                    im.onload = () => { img = im; fitImage(); };
+                    im.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+
+            photoInput.addEventListener('change', e => loadFile(e.target.files[0]));
+            document.getElementById('stage').addEventListener('dragover', e => e.preventDefault());
+            document.getElementById('stage').addEventListener('drop', e => {
+                e.preventDefault();
+                loadFile(e.dataTransfer.files[0]);
+            });
+
+            document.querySelectorAll('.frame-choice').forEach(b => b.addEventListener('click', () => {
+                selected = Number(b.dataset.frame);
+                document.querySelectorAll('.frame-choice').forEach(x => x.classList.toggle('active', x === b));
+                primary.value = islamicDesigns[selected].p;
+                accent.value = islamicDesigns[selected].a;
+                if (img) fitImage(); else draw();
+            }));
+
+            function pointer(e) {
+                const r = canvas.getBoundingClientRect();
+                return {
+                    x: (e.clientX - r.left) * W / r.width,
+                    y: (e.clientY - r.top) * H / r.height
+                };
+            }
+
+            canvas.addEventListener('pointerdown', e => {
+                if (!img) return;
+                drag = true;
+                canvas.setPointerCapture(e.pointerId);
+                const p = pointer(e);
+                lastX = p.x - imgX;
+                lastY = p.y - imgY;
+            });
+            canvas.addEventListener('pointermove', e => {
+                if (!drag) return;
+                const p = pointer(e);
+                imgX = p.x - lastX;
+                imgY = p.y - lastY;
+                draw();
+            });
+            canvas.addEventListener('pointerup', () => drag = false);
+            canvas.addEventListener('pointercancel', () => drag = false);
+
+            zoom.addEventListener('input', () => {
+                if (!img) return;
+                const next = baseScale * Number(zoom.value);
+                const ratio = next / scale;
+                scale = next;
+                imgX = 540 + (imgX - 540) * ratio;
+                imgY = 515 + (imgY - 515) * ratio;
+                updateZoomLabel();
+                draw();
+            });
+
+            [primary, accent].forEach(el => el.addEventListener('input', draw));
+            document.getElementById('centerBtn').addEventListener('click', () => { imgX = 540; imgY = 515; draw(); });
+            document.getElementById('fitBtn').addEventListener('click', fitImage);
+
+            function save(name) {
+                const a = document.createElement('a');
+                a.download = name;
+                a.href = canvas.toDataURL('image/png');
+                a.click();
+            }
+
+            document.getElementById('downloadFinal').addEventListener('click', () => {
+                save('jagannath-sonapur-profile-frame.png');
+                setStatus('ফ্রেমসহ ছবি ডাউনলোড হয়েছে।');
+            });
+
+            document.getElementById('downloadFrame').addEventListener('click', () => {
+                const old = img, oldX = imgX, oldY = imgY, oldScale = scale;
+                img = null; draw(); save('jagannath-sonapur-transparent-frame.png');
+                img = old; imgX = oldX; imgY = oldY; scale = oldScale; draw();
+                setStatus('Transparent Frame ডাউনলোড হয়েছে।');
+            });
+
+            document.getElementById('resetBtn').addEventListener('click', () => {
+                img = null; photoInput.value = ''; imgX = 540; imgY = 515; scale = 1; baseScale = 1; zoom.value = 1; updateZoomLabel();
+                selected = 0; document.querySelectorAll('.frame-choice').forEach((b, i) => b.classList.toggle('active', i === 0));
+                primary.value = islamicDesigns[0].p; accent.value = islamicDesigns[0].a;
+                draw();
+                setStatus('রিসেট সম্পন্ন হয়েছে।');
+            });
+
+            function buildShareCaption() {
+                const org = titleInput.value.trim() || 'জগন্নাথ সোনাপুর যুব সমাজের উদ্যোগে';
+                const evt = eventInput.value.trim() || '৬ষ্ঠ তম তাফসীরুল কুরআন মাহফিল ২০২৭';
+                return `${org} — ${evt}\nFrame Maker: ${MAKER_INFO.name}\nFacebook: ${MAKER_INFO.profileUrl}\nWebsite: ${MAKER_INFO.websiteUrl}`;
+            }
+
+            document.getElementById('facebookShareBtn').addEventListener('click', () => {
+                draw();
+                const caption = buildShareCaption();
+                canvas.toBlob(async blob => {
+                    if (!blob) return;
+                    const file = new File([blob], 'jagannath-sonapur-profile-frame.png', { type: 'image/png' });
+
+                    if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+                        try {
+                            await navigator.share({ files: [file], text: caption });
+                            setStatus('ছবি ও Maker Info শেয়ার মেনুতে পাঠানো হয়েছে।');
+                            return;
+                        } catch (e) {
+                            if (e && e.name === 'AbortError') return;
+                        }
+                    }
+
+                    const a = document.createElement('a');
+                    a.download = file.name;
+                    a.href = URL.createObjectURL(blob);
+                    a.click();
+                    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        try { await navigator.clipboard.writeText(caption); } catch (_) { }
+                    }
+
+                    const shareUrl = 'https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(MAKER_INFO.websiteUrl);
+                    window.open(shareUrl, 'facebook-share', 'width=650,height=550,noopener');
+                    setStatus('PNG ডাউনলোড ও Maker Info কপি হয়েছে—Facebook পোস্টে ছবিটি যুক্ত করুন।');
+                }, 'image/png');
+            });
+
+            if (document.fonts && document.fonts.ready) {
+                document.fonts.ready.then(draw);
+            } else {
+                draw();
+            }
+        })();
+    </script>
+</body>
+
+</html>
