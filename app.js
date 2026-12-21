@@ -64,7 +64,6 @@
         return size;
     }
 
-    // ক্যালেন্ডার আইকন
     function drawCalendarIcon(x, y, size, color = '#fde047') {
         ctx.save();
         ctx.translate(x, y);
@@ -83,7 +82,6 @@
         ctx.restore();
     }
 
-    // লোকেশন পিন আইকন
     function drawLocationIcon(x, y, size, color = '#fde047') {
         ctx.save();
         ctx.translate(x, y);
@@ -103,7 +101,6 @@
         ctx.restore();
     }
 
-    // বৃত্তাকার «১৩» ব্যাজ
     function drawDayCircleBadge(x, y, r, bgColor, borderColor, textColor) {
         ctx.save();
         ctx.beginPath();
@@ -121,7 +118,6 @@
         ctx.restore();
     }
 
-    // কুরআনের লোগো
     function drawQuranLogo(x, y, size, color = '#fde047', coverColor = '#0b563d') {
         ctx.save();
         ctx.translate(x, y);
@@ -186,14 +182,12 @@
         ctx.roundRect(40, yBase - 82, W - 80, 118, 22);
         ctx.clip();
 
-        // blur filter ছাড়াই radial gradient + soft alpha দিয়ে হালকা ও দ্রুত ব্লার ইফেক্ট
         for (let i = 0; i < 24; i++) {
             const x = 55 + (i / 23) * (W - 110);
             const depth = 0.72 + ((i * 7) % 5) * 0.08;
             const y = yBase - (i % 3) * 9;
             const color = i % 5 === 0 ? accentGlow : tintColor;
 
-            // সফট আভা (fake blur — জিরো ল্যাগ)
             ctx.globalAlpha = 0.14;
             ctx.fillStyle = color;
             ctx.beginPath();
@@ -211,13 +205,11 @@
         ctx.restore();
     }
 
-    // সব ফ্রেমের জন্য নিচে-নিচে তারিখ/সময় ও ঠিকানা (আইকন + ১৩ সার্কেল ব্যাজ)
     function drawEventMetaBlocks(d) {
         ctx.save();
         ctx.textAlign = 'left';
         ctx.textBaseline = 'middle';
 
-        // বাম বক্স: ১৩ সার্কেল + ক্যালেন্ডার আইকন + তারিখ ও সময়
         ctx.fillStyle = d.dark;
         ctx.beginPath(); ctx.roundRect(36, 24, 468, 116, 18); ctx.fill();
         drawDayCircleBadge(84, 82, 30, d.a, '#ffffff', d.dark);
@@ -229,10 +221,8 @@
         ctx.font = `600 ${textFit(EVENT_INFO.dateLines[1], 350, 22, 600)}px ${FONT_STACK}`;
         ctx.fillText(EVENT_INFO.dateLines[1], 132, 104, 350);
 
-        // মাঝখানে কুরআনের লোগো
         drawQuranLogo(540, 82, 54, '#fde047', d.p);
 
-        // ডান বক্স: লোকেশন আইকন + ঠিকানা (নিচে নিচে)
         ctx.fillStyle = '#ffffff';
         ctx.beginPath(); ctx.roundRect(576, 24, 468, 116, 18); ctx.fill();
         ctx.strokeStyle = d.a; ctx.lineWidth = 3; ctx.stroke();
@@ -501,134 +491,7 @@
     document.getElementById('centerBtn').addEventListener('click', () => { const c = getCenter(); imgX = c.x; imgY = c.y; draw(); });
     document.getElementById('fitBtn').addEventListener('click', fitImage);
 
-    function save(name) { const a = document.createElement('a'); a.download = name; a.href = canvas.toDataURL('image/png'); a.click(); }
-    document.getElementById('downloadFinal').addEventListener('click', () => { save('jagannath-sonapur-profile-frame.png'); setStatus('ফ্রেমসহ ছবি ডাউনলোড হয়েছে।'); });
-    document.getElementById('downloadFrame').addEventListener('click', () => {
-        const old = img, oldX = imgX, oldY = imgY, oldScale = scale;
-        img = null; draw(); save('jagannath-sonapur-transparent-frame.png');
-        img = old; imgX = oldX; imgY = oldY; scale = oldScale; draw();
-        setStatus('Transparent Frame ডাউনলোড হয়েছে।');
-    });
-
-    document.getElementById('resetBtn').addEventListener('click', () => {
-        img = null; photoInput.value = ''; scale = 1; baseScale = 1; zoom.value = 1;
-        document.getElementById('zoomVal').textContent = '1.00×';
-        selected = 0; document.querySelectorAll('.frame-choice').forEach((b, i) => b.classList.toggle('active', i === 0));
-        primary.value = islamicDesigns[0].p; accent.value = islamicDesigns[0].a;
-        const c = getCenter(); imgX = c.x; imgY = c.y; draw(); setStatus('রিসেট সম্পন্ন হয়েছে।');
-    });
-
-    document.getElementById('facebookShareBtn').addEventListener('click', () => {
-        draw();
-        const caption = `${titleInput.value} — ${eventInput.value}\n${EVENT_INFO.dateLines.join(' ')}\n${EVENT_INFO.locationLines.join(', ')}\nFrame Maker: ${MAKER_INFO.name}\nFacebook: ${MAKER_INFO.profileUrl}`;
-        canvas.toBlob(async blob => {
-            if (!blob) return;
-            const file = new File([blob], 'jagannath-sonapur-profile-frame.png', { type: 'image/png' });
-            if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
-                try { await navigator.share({ files: [file], text: caption }); setStatus('ছবি ও Maker Info শেয়ার মেনুতে পাঠানো হয়েছে।'); return; }
-                catch (e) { if (e && e.name === 'AbortError') return; }
-            }
-            save(file.name);
-            if (navigator.clipboard && navigator.clipboard.writeText) { try { await navigator.clipboard.writeText(caption); } catch (_) { } }
-            window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(MAKER_INFO.websiteUrl), 'facebook-share', 'width=650,height=550,noopener');
-            setStatus('PNG ডাউনলোড ও Maker Info কপি হয়েছে—Facebook পোস্টে ছবিটি যুক্ত করুন।');
-        }, 'image/png');
-    });
-
-
-
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
-    else draw();
-
-
     // counter logic start
-
-    // ১. save(name)-এর ঠিক আগে হেল্পারগুলো বসান
-    // const STATS_ENDPOINT = '/.netlify/functions/stats';
-    // const counterEl = document.getElementById('genCounter');
-
-    // function renderCount(total) {
-    //     if (!counterEl) return;
-    //     const bnTotal = Number(total || 0).toLocaleString('bn-BD');
-    //     counterEl.textContent = `মোট ফ্রেম তৈরি হয়েছে: ${bnTotal}টি`;
-    // }
-
-    // async function loadCount() {
-    //     try {
-    //         const res = await fetch(STATS_ENDPOINT, { cache: 'no-store' });
-    //         if (!res.ok) return;
-    //         const data = await res.json();
-    //         renderCount(data.total);
-    //     } catch (_) { }
-    // }
-
-    // async function trackGeneration() {
-    //     const now = Date.now();
-    //     const last = Number(sessionStorage.getItem('last_gen_ts') || 0);
-    //     if (now - last < 2500) return;
-    //     sessionStorage.setItem('last_gen_ts', String(now));
-
-    //     try {
-    //         const res = await fetch(STATS_ENDPOINT, { method: 'POST' });
-    //         if (!res.ok) return;
-    //         const data = await res.json();
-    //         renderCount(data.total);
-    //     } catch (_) { }
-    // }
-
-    // function save(name) {
-    //     const a = document.createElement('a');
-    //     a.download = name; a.href = canvas.toDataURL('image/png'); a.click();
-    // }
-
-    // // ২. ডাউনলোড ও শেয়ার হ্যান্ডলারে trackGeneration() যুক্ত করুন
-    // document.getElementById('downloadFinal').addEventListener('click', () => {
-    //     save('jagannath-sonapur-profile-frame.png');
-    //     setStatus('ফ্রেমসহ ছবি ডাউনলোড হয়েছে।');
-    //     trackGeneration();
-    // });
-
-    // document.getElementById('downloadFrame').addEventListener('click', () => {
-    //     const old = img, oldX = imgX, oldY = imgY, oldScale = scale;
-    //     img = null; draw(); save('jagannath-sonapur-transparent-frame.png');
-    //     img = old; imgX = oldX; imgY = oldY; scale = oldScale; draw();
-    //     setStatus('Transparent Frame ডাউনলোড হয়েছে।');
-    // });
-
-    // // ... resetBtn ...
-
-    // document.getElementById('facebookShareBtn').addEventListener('click', () => {
-    //     draw();
-    //     const caption = `${titleInput.value} — ${eventInput.value}\n${EVENT_INFO.dateLines.join(' ')}\n${EVENT_INFO.locationLines.join(', ')}\nFrame Maker: ${MAKER_INFO.name}\nFacebook: ${MAKER_INFO.profileUrl}`;
-    //     canvas.toBlob(async blob => {
-    //         if (!blob) return;
-    //         const file = new File([blob], 'jagannath-sonapur-profile-frame.png', { type: 'image/png' });
-    //         if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
-    //             try {
-    //                 await navigator.share({ files: [file], text: caption });
-    //                 setStatus('ছবি ও Maker Info শেয়ার মেনুতে পাঠানো হয়েছে।');
-    //                 trackGeneration();
-    //                 return;
-    //             } catch (e) { if (e && e.name === 'AbortError') return; }
-    //         }
-    //         save(file.name);
-    //         trackGeneration();
-    //         if (navigator.clipboard && navigator.clipboard.writeText) { try { await navigator.clipboard.writeText(caption); } catch (_) { } }
-    //         window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(MAKER_INFO.websiteUrl), 'facebook-share', 'width=650,height=550,noopener');
-    //         setStatus('PNG ডাউনলোড ও Maker Info কপি হয়েছে—Facebook পোস্টে ছবিটি যুক্ত করুন।');
-    //     }, 'image/png');
-    // });
-
-    // // ৩. ফাইলের একদম শেষে প্রাথমিক draw()-এর সাথে loadCount() ডাকুন
-    // if (document.fonts && document.fonts.ready) {
-    //     document.fonts.ready.then(() => { draw(); loadCount(); });
-    // } else {
-    //     draw();
-    //     loadCount();
-    // }
-
-    // google script coun downd
-
     const SHEET_ENDPOINT = 'https://script.google.com/macros/s/AKfycbwbvYBUA_ZU5WGlyl2lfq3tVOIra6PHjSmY7KZbECuaUSURSNEK8h9-dsSowP9FO2Dt/exec';
     const counterEl = document.getElementById('genCounter');
 
@@ -642,7 +505,7 @@
     function renderCount(total) {
         if (!counterEl) return;
         const bnTotal = Number(total || 0).toLocaleString('bn-BD');
-        counterEl.textContent = `মোট ফ্রেম তৈরি হয়েছে: ${bnTotal}টি`;
+        counterEl.textContent = `মোট ফ্রেম তৈরি হয়েছে: ${bnTotal}টি`;
     }
 
     async function loadSheetCount() {
@@ -662,9 +525,10 @@
         if (now - last < 2500) return;
         sessionStorage.setItem('last_sheet_gen_ts', String(now));
 
+        const activeFrameId = frameId || (islamicDesigns[selected] ? islamicDesigns[selected].id : '');
         const body = JSON.stringify({
             action,
-            frame_id: String(frameId || (typeof activeFrame !== 'undefined' ? activeFrame : '')),
+            frame_id: String(activeFrameId),
             device_type: getDeviceType(),
             page_url: location.href
         });
@@ -676,30 +540,60 @@
                 headers: { 'Content-Type': 'text/plain;charset=utf-8' },
                 body
             });
-            // no-cors মোডে response পড়া যায় না; তাই একটু পর GET দিয়ে আসল সংখ্যা সিঙ্ক করুন
             setTimeout(loadSheetCount, 1200);
         } catch (_) { }
     }
+    // counter logic end
 
-    function renderCount(total) {
-        if (!counterEl) return;
-        const bnTotal = Number(total || 0).toLocaleString('bn-BD');
-        counterEl.textContent = `মোট ফ্রেম তৈরি হয়েছে: ${bnTotal}টি`;
+    function save(name) {
+        const a = document.createElement('a');
+        a.download = name;
+        a.href = canvas.toDataURL('image/png');
+        a.click();
     }
 
-    async function loadSheetCount() {
-        try {
-            const res = await fetch(`${SHEET_ENDPOINT}?t=${Date.now()}`, { cache: 'no-store' });
-            if (!res.ok) return;
-            const data = await res.json();
-            if (data && typeof data.total === 'number') {
-                renderCount(data.total);
+    document.getElementById('downloadFinal').addEventListener('click', () => {
+        save('jagannath-sonapur-profile-frame.png');
+        setStatus('ফ্রেমসহ ছবি ডাউনলোড হয়েছে।');
+        trackToSheet('download_final');
+    });
+
+    document.getElementById('downloadFrame').addEventListener('click', () => {
+        const old = img, oldX = imgX, oldY = imgY, oldScale = scale;
+        img = null; draw(); save('jagannath-sonapur-transparent-frame.png');
+        img = old; imgX = oldX; imgY = oldY; scale = oldScale; draw();
+        setStatus('Transparent Frame ডাউনলোড হয়েছে।');
+        trackToSheet('download_frame');
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+        img = null; photoInput.value = ''; scale = 1; baseScale = 1; zoom.value = 1;
+        document.getElementById('zoomVal').textContent = '1.00×';
+        selected = 0; document.querySelectorAll('.frame-choice').forEach((b, i) => b.classList.toggle('active', i === 0));
+        primary.value = islamicDesigns[0].p; accent.value = islamicDesigns[0].a;
+        const c = getCenter(); imgX = c.x; imgY = c.y; draw(); setStatus('রিসেট সম্পন্ন হয়েছে।');
+    });
+
+    document.getElementById('facebookShareBtn').addEventListener('click', () => {
+        draw();
+        const caption = `${titleInput.value} — ${eventInput.value}\n${EVENT_INFO.dateLines.join(' ')}\n${EVENT_INFO.locationLines.join(', ')}\nFrame Maker: ${MAKER_INFO.name}\nFacebook: ${MAKER_INFO.profileUrl}`;
+        canvas.toBlob(async blob => {
+            if (!blob) return;
+            const file = new File([blob], 'jagannath-sonapur-profile-frame.png', { type: 'image/png' });
+            trackToSheet('facebook_share');
+            if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+                try { await navigator.share({ files: [file], text: caption }); setStatus('ছবি ও Maker Info শেয়ার মেনুতে পাঠানো হয়েছে।'); return; }
+                catch (e) { if (e && e.name === 'AbortError') return; }
             }
-        } catch (_) { }
-    }
+            save(file.name);
+            if (navigator.clipboard && navigator.clipboard.writeText) { try { await navigator.clipboard.writeText(caption); } catch (_) { } }
+            window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(MAKER_INFO.websiteUrl), 'facebook-share', 'width=650,height=550,noopener');
+            setStatus('PNG ডাউনলোড ও Maker Info কপি হয়েছে—Facebook পোস্টে ছবিটি যুক্ত করুন।');
+        }, 'image/png');
+    });
 
-    // পেজ লোড হলেই চালু হবে
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+    else draw();
+
     loadSheetCount();
-
-    // count endpoint
 })();
