@@ -377,43 +377,89 @@
         draw();
     }
 
-    function loadFile(file) {
-        if (!file || !file.type.startsWith('image/')) return;
-        setStatus('ছবি লোড হচ্ছে...');
+    async function loadFile(file) {
+        if (!file) return;
+        const isImage = file.type.startsWith('image/') || /\.(jpe?g|png|webp|gif|bmp)$/i.test(file.name);
+        if (!isImage) {
+            setStatus('দয়া করে JPG, PNG বা WebP ছবি নির্বাচন করুন।');
+            return;
+        }
 
+        setStatus('ছবি প্রসেস হচ্ছে...');
         const url = URL.createObjectURL(file);
-        const im = new Image();
-        im.onload = () => {
-            // বড় ছবি হলে সর্বোচ্চ 1600px-এ নামিয়ে আনা (কোয়ালিটি ঠিক থাকে, স্পিড বহুগুণ বাড়ে)
+
+        try {
+            let source = null;
+            let width = 0;
+            let height = 0;
+
+            if (typeof createImageBitmap === 'function') {
+                const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
+                source = bitmap;
+                width = bitmap.width;
+                height = bitmap.height;
+            } else {
+                const im = await new Promise((resolve, reject) => {
+                    const el = new Image();
+                    el.onload = () => resolve(el);
+                    el.onerror = reject;
+                    el.src = url;
+                });
+                source = im;
+                width = im.naturalWidth || im.width;
+                height = im.naturalHeight || im.height;
+            }
+
             const MAX_DIM = 1600;
-            const ratio = Math.min(1, MAX_DIM / Math.max(im.width, im.height));
+            const ratio = Math.min(1, MAX_DIM / Math.max(width, height));
 
             if (ratio < 1) {
                 const off = document.createElement('canvas');
-                off.width = Math.round(im.width * ratio);
-                off.height = Math.round(im.height * ratio);
-                off.getContext('2d').drawImage(im, 0, 0, off.width, off.height);
+                off.width = Math.max(1, Math.round(width * ratio));
+                off.height = Math.max(1, Math.round(height * ratio));
+                const octx = off.getContext('2d');
+                octx.imageSmoothingEnabled = true;
+                octx.imageSmoothingQuality = 'high';
+                octx.drawImage(source, 0, 0, off.width, off.height);
 
-                const resized = new Image();
-                resized.onload = () => {
-                    img = resized;
-                    URL.revokeObjectURL(url);
-                    fitImage();
-                    setStatus('ছবি যুক্ত হয়েছে।');
-                };
-                resized.src = off.toDataURL('image/jpeg', 0.9);
+                if (typeof source.close === 'function') source.close();
+
+                const blob = await new Promise((resolve) => off.toBlob(resolve, 'image/jpeg', 0.88));
+                if (!blob) throw new Error('blob_failed');
+
+                const resizedUrl = URL.createObjectURL(blob);
+                const resizedImg = await new Promise((resolve, reject) => {
+                    const el = new Image();
+                    el.onload = () => resolve(el);
+                    el.onerror = reject;
+                    el.src = resizedUrl;
+                });
+                URL.revokeObjectURL(resizedUrl);
+                img = resizedImg;
             } else {
-                img = im;
-                URL.revokeObjectURL(url);
-                fitImage();
-                setStatus('ছবি যুক্ত হয়েছে।');
+                if (source instanceof HTMLImageElement) {
+                    img = source;
+                } else {
+                    const off = document.createElement('canvas');
+                    off.width = width;
+                    off.height = height;
+                    off.getContext('2d').drawImage(source, 0, 0);
+                    source.close();
+                    const el = new Image();
+                    el.src = off.toDataURL('image/png');
+                    await new Promise((resolve, reject) => { el.onload = resolve; el.onerror = reject; });
+                    img = el;
+                }
             }
-        };
-        im.onerror = () => {
+
+            fitImage();
+            setStatus('ছবি যুক্ত হয়েছে।');
+        } catch (err) {
+            console.error(err);
+            setStatus('2000px+ ছবিটি ব্রাউজার ডিকোড করতে পারেনি—JPG/PNG-এ কনভার্ট করে চেষ্টা করুন।');
+        } finally {
             URL.revokeObjectURL(url);
-            setStatus('ছবিটি লোড করা যায়নি, অন্য একটি ছবি চেষ্টা করুন।');
-        };
-        im.src = url;
+        }
     }
 
     photoInput.addEventListener('change', e => loadFile(e.target.files[0]));
