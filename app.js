@@ -182,16 +182,31 @@
 
     function drawMusolliStream(yBase, tintColor = '#0f291e', accentGlow = '#fde68a') {
         ctx.save();
-        ctx.beginPath(); ctx.roundRect(40, yBase - 82, W - 80, 118, 22); ctx.clip();
-        if ('filter' in ctx) ctx.filter = 'blur(5px)';
-        for (let i = 0; i < 28; i++) {
-            const x = 55 + (i / 27) * (W - 110);
+        ctx.beginPath();
+        ctx.roundRect(40, yBase - 82, W - 80, 118, 22);
+        ctx.clip();
+
+        // blur filter ছাড়াই radial gradient + soft alpha দিয়ে হালকা ও দ্রুত ব্লার ইফেক্ট
+        for (let i = 0; i < 24; i++) {
+            const x = 55 + (i / 23) * (W - 110);
             const depth = 0.72 + ((i * 7) % 5) * 0.08;
             const y = yBase - (i % 3) * 9;
-            ctx.fillStyle = i % 5 === 0 ? accentGlow : tintColor;
-            ctx.globalAlpha = 0.25 + (i % 3) * 0.12;
-            ctx.beginPath(); ctx.arc(x, y - 34 * depth, 10 * depth, 0, Math.PI * 2); ctx.fill();
-            ctx.beginPath(); ctx.roundRect(x - 14 * depth, y - 22 * depth, 28 * depth, 44 * depth, 10); ctx.fill();
+            const color = i % 5 === 0 ? accentGlow : tintColor;
+
+            // সফট আভা (fake blur — জিরো ল্যাগ)
+            ctx.globalAlpha = 0.14;
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.arc(x, y - 30 * depth, 18 * depth, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.globalAlpha = 0.24;
+            ctx.beginPath();
+            ctx.arc(x, y - 34 * depth, 10 * depth, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.roundRect(x - 14 * depth, y - 22 * depth, 28 * depth, 44 * depth, 10);
+            ctx.fill();
         }
         ctx.restore();
     }
@@ -364,9 +379,41 @@
 
     function loadFile(file) {
         if (!file || !file.type.startsWith('image/')) return;
-        const reader = new FileReader();
-        reader.onload = e => { const im = new Image(); im.onload = () => { img = im; fitImage(); }; im.src = e.target.result; };
-        reader.readAsDataURL(file);
+        setStatus('ছবি লোড হচ্ছে...');
+
+        const url = URL.createObjectURL(file);
+        const im = new Image();
+        im.onload = () => {
+            // বড় ছবি হলে সর্বোচ্চ 1600px-এ নামিয়ে আনা (কোয়ালিটি ঠিক থাকে, স্পিড বহুগুণ বাড়ে)
+            const MAX_DIM = 1600;
+            const ratio = Math.min(1, MAX_DIM / Math.max(im.width, im.height));
+
+            if (ratio < 1) {
+                const off = document.createElement('canvas');
+                off.width = Math.round(im.width * ratio);
+                off.height = Math.round(im.height * ratio);
+                off.getContext('2d').drawImage(im, 0, 0, off.width, off.height);
+
+                const resized = new Image();
+                resized.onload = () => {
+                    img = resized;
+                    URL.revokeObjectURL(url);
+                    fitImage();
+                    setStatus('ছবি যুক্ত হয়েছে।');
+                };
+                resized.src = off.toDataURL('image/jpeg', 0.9);
+            } else {
+                img = im;
+                URL.revokeObjectURL(url);
+                fitImage();
+                setStatus('ছবি যুক্ত হয়েছে।');
+            }
+        };
+        im.onerror = () => {
+            URL.revokeObjectURL(url);
+            setStatus('ছবিটি লোড করা যায়নি, অন্য একটি ছবি চেষ্টা করুন।');
+        };
+        im.src = url;
     }
 
     photoInput.addEventListener('change', e => loadFile(e.target.files[0]));
@@ -443,9 +490,14 @@
     });
 
 
+
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+    else draw();
+
+
     // counter logic start
 
-
+    // ১. save(name)-এর ঠিক আগে হেল্পারগুলো বসান
     const STATS_ENDPOINT = '/.netlify/functions/stats';
     const counterEl = document.getElementById('genCounter');
 
@@ -465,7 +517,6 @@
     }
 
     async function trackGeneration() {
-        // একই সেশনে বারবার দুর্ঘটনাবশত ডাবল কাউন্ট এড়াতে হালকা guard
         const now = Date.now();
         const last = Number(sessionStorage.getItem('last_gen_ts') || 0);
         if (now - last < 2500) return;
@@ -479,8 +530,56 @@
         } catch (_) { }
     }
 
-    // count endpoint
+    function save(name) {
+        const a = document.createElement('a');
+        a.download = name; a.href = canvas.toDataURL('image/png'); a.click();
+    }
 
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
-    else draw();
+    // ২. ডাউনলোড ও শেয়ার হ্যান্ডলারে trackGeneration() যুক্ত করুন
+    document.getElementById('downloadFinal').addEventListener('click', () => {
+        save('jagannath-sonapur-profile-frame.png');
+        setStatus('ফ্রেমসহ ছবি ডাউনলোড হয়েছে।');
+        trackGeneration();
+    });
+
+    document.getElementById('downloadFrame').addEventListener('click', () => {
+        const old = img, oldX = imgX, oldY = imgY, oldScale = scale;
+        img = null; draw(); save('jagannath-sonapur-transparent-frame.png');
+        img = old; imgX = oldX; imgY = oldY; scale = oldScale; draw();
+        setStatus('Transparent Frame ডাউনলোড হয়েছে।');
+    });
+
+    // ... resetBtn ...
+
+    document.getElementById('facebookShareBtn').addEventListener('click', () => {
+        draw();
+        const caption = `${titleInput.value} — ${eventInput.value}\n${EVENT_INFO.dateLines.join(' ')}\n${EVENT_INFO.locationLines.join(', ')}\nFrame Maker: ${MAKER_INFO.name}\nFacebook: ${MAKER_INFO.profileUrl}`;
+        canvas.toBlob(async blob => {
+            if (!blob) return;
+            const file = new File([blob], 'jagannath-sonapur-profile-frame.png', { type: 'image/png' });
+            if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+                try {
+                    await navigator.share({ files: [file], text: caption });
+                    setStatus('ছবি ও Maker Info শেয়ার মেনুতে পাঠানো হয়েছে।');
+                    trackGeneration();
+                    return;
+                } catch (e) { if (e && e.name === 'AbortError') return; }
+            }
+            save(file.name);
+            trackGeneration();
+            if (navigator.clipboard && navigator.clipboard.writeText) { try { await navigator.clipboard.writeText(caption); } catch (_) { } }
+            window.open('https://www.facebook.com/sharer/sharer.php?u=' + encodeURIComponent(MAKER_INFO.websiteUrl), 'facebook-share', 'width=650,height=550,noopener');
+            setStatus('PNG ডাউনলোড ও Maker Info কপি হয়েছে—Facebook পোস্টে ছবিটি যুক্ত করুন।');
+        }, 'image/png');
+    });
+
+    // ৩. ফাইলের একদম শেষে প্রাথমিক draw()-এর সাথে loadCount() ডাকুন
+    if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => { draw(); loadCount(); });
+    } else {
+        draw();
+        loadCount();
+    }
+
+    // count endpoint
 })();
