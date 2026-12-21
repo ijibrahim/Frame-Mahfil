@@ -681,5 +681,25 @@
         } catch (_) { }
     }
 
+    function renderCount(total) {
+        if (!counterEl) return;
+        const bnTotal = Number(total || 0).toLocaleString('bn-BD');
+        counterEl.textContent = `মোট ফ্রেম তৈরি হয়েছে: ${bnTotal}টি`;
+    }
+
+    async function loadSheetCount() {
+        try {
+            const res = await fetch(`${SHEET_ENDPOINT}?t=${Date.now()}`, { cache: 'no-store' });
+            if (!res.ok) return;
+            const data = await res.json();
+            if (data && typeof data.total === 'number') {
+                renderCount(data.total);
+            }
+        } catch (_) { }
+    }
+
+    // পেজ লোড হলেই চালু হবে
+    loadSheetCount();
+
     // count endpoint
 })();
